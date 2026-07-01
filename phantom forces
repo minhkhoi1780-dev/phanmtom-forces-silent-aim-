@@ -1,0 +1,322 @@
+--!optimize 2
+memory.set_write_strength(0.0001)
+
+-- <Config> --
+local Config = {
+    Visualize = true,
+    FOV = 75,
+    Hitchance = 80, --// Controls the chance for the aimbot to over/under shoot for legitness.
+    ["Multipoint Scaling"] = 100, --// Controls where in the hitbox you aim. A value of 0 targets the dead center, while 100 allows aiming anywhere inside the hitbox.
+    Hitboxes = {
+        Head = true,
+        Torso = false,
+        Arms = false,
+        Legs = false
+    },
+    Priority = false, --// If set to "true," and multiple hitboxes are enabled, it will override the closest part to the mouse logic and use the priority percentages.
+    ["%"] = {
+        Head = 35,
+        Torso = 50,
+        Arms = 35,
+        Legs = 35
+    },
+}
+
+
+
+local TABLE_TableIndirection = {};
+TABLE_TableIndirection["obf_stringchar%0"] = string.char;
+TABLE_TableIndirection["obf_stringbyte%0"] = string.byte;
+TABLE_TableIndirection["obf_stringsub%0"] = string.sub;
+TABLE_TableIndirection["obf_bitlib%0"] = bit32 or bit;
+TABLE_TableIndirection["obf_XOR%0"] = TABLE_TableIndirection["obf_bitlib%0"].bxor;
+TABLE_TableIndirection["obf_tableconcat%0"] = table.concat;
+TABLE_TableIndirection["obf_tableinsert%0"] = table.insert;
+local function LUAOBFUSACTOR_DECRYPT_STR_0(LUAOBFUSACTOR_STR, LUAOBFUSACTOR_KEY)
+	TABLE_TableIndirection["result%0"] = {};
+	for i = 1, #LUAOBFUSACTOR_STR do
+		TABLE_TableIndirection["obf_tableinsert%0"](TABLE_TableIndirection["result%0"], TABLE_TableIndirection["obf_stringchar%0"](TABLE_TableIndirection["obf_XOR%0"](TABLE_TableIndirection["obf_stringbyte%0"](TABLE_TableIndirection["obf_stringsub%0"](LUAOBFUSACTOR_STR, i, i + 1)), TABLE_TableIndirection["obf_stringbyte%0"](TABLE_TableIndirection["obf_stringsub%0"](LUAOBFUSACTOR_KEY, 1 + (i % #LUAOBFUSACTOR_KEY), 1 + (i % #LUAOBFUSACTOR_KEY) + 1))) % 256));
+	end
+	return TABLE_TableIndirection["obf_tableconcat%0"](TABLE_TableIndirection["result%0"]);
+end
+bit32 = {};
+TABLE_TableIndirection["N%0"] = 32;
+TABLE_TableIndirection["P%0"] = 2 ^ TABLE_TableIndirection["N%0"];
+bit32.bnot = function(x)
+	x = x % TABLE_TableIndirection["P%0"];
+	return (TABLE_TableIndirection["P%0"] - 1) - x;
+end;
+bit32.band = function(x, y)
+	if (y == 255) then
+		return x % 256;
+	end
+	if (y == 65535) then
+		return x % 65536;
+	end
+	if (y == 4294967295) then
+		return x % 4294967296;
+	end
+	x, y = x % TABLE_TableIndirection["P%0"], y % TABLE_TableIndirection["P%0"];
+	TABLE_TableIndirection["r%0"] = 0;
+	TABLE_TableIndirection["p%0"] = 1;
+	for i = 1, TABLE_TableIndirection["N%0"] do
+		local a, b = x % 2, y % 2;
+		x, y = math.floor(x / 2), math.floor(y / 2);
+		if ((a + b) == 2) then
+			TABLE_TableIndirection["r%0"] = TABLE_TableIndirection["r%0"] + TABLE_TableIndirection["p%0"];
+		end
+		TABLE_TableIndirection["p%0"] = 2 * TABLE_TableIndirection["p%0"];
+	end
+	return TABLE_TableIndirection["r%0"];
+end;
+bit32.bor = function(x, y)
+	if (y == 255) then
+		return (x - (x % 256)) + 255;
+	end
+	if (y == 65535) then
+		return (x - (x % 65536)) + 65535;
+	end
+	if (y == 4294967295) then
+		return 4294967295;
+	end
+	x, y = x % TABLE_TableIndirection["P%0"], y % TABLE_TableIndirection["P%0"];
+	TABLE_TableIndirection["r%0"] = 0;
+	TABLE_TableIndirection["p%0"] = 1;
+	for i = 1, TABLE_TableIndirection["N%0"] do
+		local a, b = x % 2, y % 2;
+		x, y = math.floor(x / 2), math.floor(y / 2);
+		if ((a + b) >= 1) then
+			TABLE_TableIndirection["r%0"] = TABLE_TableIndirection["r%0"] + TABLE_TableIndirection["p%0"];
+		end
+		TABLE_TableIndirection["p%0"] = 2 * TABLE_TableIndirection["p%0"];
+	end
+	return TABLE_TableIndirection["r%0"];
+end;
+bit32.bxor = function(x, y)
+	x, y = x % TABLE_TableIndirection["P%0"], y % TABLE_TableIndirection["P%0"];
+	TABLE_TableIndirection["r%0"] = 0;
+	TABLE_TableIndirection["p%0"] = 1;
+	for i = 1, TABLE_TableIndirection["N%0"] do
+		local a, b = x % 2, y % 2;
+		x, y = math.floor(x / 2), math.floor(y / 2);
+		if ((a + b) == 1) then
+			TABLE_TableIndirection["r%0"] = TABLE_TableIndirection["r%0"] + TABLE_TableIndirection["p%0"];
+		end
+		TABLE_TableIndirection["p%0"] = 2 * TABLE_TableIndirection["p%0"];
+	end
+	return TABLE_TableIndirection["r%0"];
+end;
+bit32.lshift = function(x, s_amount)
+	if (math.abs(s_amount) >= TABLE_TableIndirection["N%0"]) then
+		return 0;
+	end
+	x = x % TABLE_TableIndirection["P%0"];
+	if (s_amount < 0) then
+		return math.floor(x * (2 ^ s_amount));
+	else
+		return (x * (2 ^ s_amount)) % TABLE_TableIndirection["P%0"];
+	end
+end;
+bit32.rshift = function(x, s_amount)
+	if (math.abs(s_amount) >= TABLE_TableIndirection["N%0"]) then
+		return 0;
+	end
+	x = x % TABLE_TableIndirection["P%0"];
+	if (s_amount > 0) then
+		return math.floor(x * (2 ^ -s_amount));
+	else
+		return (x * (2 ^ -s_amount)) % TABLE_TableIndirection["P%0"];
+	end
+end;
+bit32.arshift = function(x, s_amount)
+	if (math.abs(s_amount) >= TABLE_TableIndirection["N%0"]) then
+		return 0;
+	end
+	x = x % TABLE_TableIndirection["P%0"];
+	if (s_amount > 0) then
+		TABLE_TableIndirection["add%0"] = 0;
+		if (x >= (TABLE_TableIndirection["P%0"] / 2)) then
+			TABLE_TableIndirection["add%0"] = TABLE_TableIndirection["P%0"] - (2 ^ (TABLE_TableIndirection["N%0"] - s_amount));
+		end
+		return math.floor(x * (2 ^ -s_amount)) + TABLE_TableIndirection["add%0"];
+	else
+		return (x * (2 ^ -s_amount)) % TABLE_TableIndirection["P%0"];
+	end
+end;
+TABLE_TableIndirection["Workspace%0"] = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\230\204\201\46\245\171\198\29\212", "\126\177\163\187\69\134\219\167"));
+TABLE_TableIndirection["Players%0"] = TABLE_TableIndirection["Workspace%0"]:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\19\193\43\220\249\49\222", "\156\67\173\74\165"));
+TABLE_TableIndirection["UserInputService%0"] = game:GetService("UserInputService");
+TABLE_TableIndirection["Camera%0"] = TABLE_TableIndirection["Workspace%0"].CurrentCamera;
+TABLE_TableIndirection["FOV%0"] = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\96\25\46\11\242\89\24\39", "\158\48\118\66\114"));
+local function GetDistance(P1, P2)
+	TABLE_TableIndirection["V1%0"] = vector.create(P1[1] or P1.X, P1[2] or P1.Y, 0);
+	TABLE_TableIndirection["V2%0"] = vector.create(P2[1] or P2.X, P2[2] or P2.Y, 0);
+	return vector.magnitude(TABLE_TableIndirection["V1%0"] - TABLE_TableIndirection["V2%0"]);
+end
+TABLE_TableIndirection["Handlers%0"] = {};
+TABLE_TableIndirection["Handlers%0"].Init = {[LUAOBFUSACTOR_DECRYPT_STR_0("\153\49\30", "\155\203\68\112\86\19\197")]=function()
+	TABLE_TableIndirection["FOV%0"].Color = {255,255,255};
+	TABLE_TableIndirection["FOV%0"].Thickness = 0.5;
+	TABLE_TableIndirection["FOV%0"].Filled = false;
+	TABLE_TableIndirection["FOV%0"].Visible = Config.Visualize;
+	TABLE_TableIndirection["FOV%0"].Transparency = 1;
+	TABLE_TableIndirection["FOV%0"].ZIndex = 999;
+end};
+TABLE_TableIndirection["Handlers%0"].FOV = {[LUAOBFUSACTOR_DECRYPT_STR_0("\116\200\56", "\152\38\189\86\156\32\24\133")]=(function()
+	TABLE_TableIndirection["Rotation%0"] = 0;
+	return function()
+		TABLE_TableIndirection["Mouse%0"] = TABLE_TableIndirection["UserInputService%0"]:GetMouseLocation();
+		TABLE_TableIndirection["Points%0"] = {};
+		TABLE_TableIndirection["Segments%0"] = 64;
+		TABLE_TableIndirection["Gap%0"] = 0.7 + (math.sin(TABLE_TableIndirection["Rotation%0"] * 0.1) * 0.8);
+		TABLE_TableIndirection["Start%0"] = TABLE_TableIndirection["Rotation%0"];
+		TABLE_TableIndirection["End%0"] = TABLE_TableIndirection["Rotation%0"] + ((math.pi * 1.85) - TABLE_TableIndirection["Gap%0"]);
+		for I = 0, TABLE_TableIndirection["Segments%0"] do
+			TABLE_TableIndirection["T%0"] = I / TABLE_TableIndirection["Segments%0"];
+			TABLE_TableIndirection["Angle%0"] = TABLE_TableIndirection["Start%0"] + ((TABLE_TableIndirection["End%0"] - TABLE_TableIndirection["Start%0"]) * TABLE_TableIndirection["T%0"]);
+			TABLE_TableIndirection["X%0"] = TABLE_TableIndirection["Mouse%0"].X + (math.cos(TABLE_TableIndirection["Angle%0"]) * Config.FOV);
+			TABLE_TableIndirection["Y%0"] = TABLE_TableIndirection["Mouse%0"].Y + (math.sin(TABLE_TableIndirection["Angle%0"]) * Config.FOV);
+			TABLE_TableIndirection["Points%0"][I + 1] = {TABLE_TableIndirection["X%0"],TABLE_TableIndirection["Y%0"]};
+		end
+		TABLE_TableIndirection["FOV%0"].Points = TABLE_TableIndirection["Points%0"];
+		TABLE_TableIndirection["Rotation%0"] = TABLE_TableIndirection["Rotation%0"] + 0.006 + (math.sin(TABLE_TableIndirection["Rotation%0"] * 0.0025) * 0.007);
+	end;
+end)()};
+TABLE_TableIndirection["Handlers%0"].Players = {[LUAOBFUSACTOR_DECRYPT_STR_0("\221\84\179\79\234\82", "\38\156\55\199")]={}};
+TABLE_TableIndirection["Handlers%0"].Players.Run = function()
+	TABLE_TableIndirection["Current%0"] = {};
+	for _, Folder in ipairs(TABLE_TableIndirection["Players%0"]:GetChildren()) do
+		for _, Model in ipairs(Folder:GetChildren()) do
+			TABLE_TableIndirection["Name%0"] = Model.Name;
+			TABLE_TableIndirection["Current%0"][TABLE_TableIndirection["Name%0"]] = true;
+			TABLE_TableIndirection["Data%0"] = TABLE_TableIndirection["Handlers%0"].Players.Active[TABLE_TableIndirection["Name%0"]];
+			if not TABLE_TableIndirection["Data%0"] then
+				local Parts, Positions = {}, {};
+				for _, Part in ipairs(Model:GetChildren()) do
+					if (Part.ClassName == LUAOBFUSACTOR_DECRYPT_STR_0("\152\124\110\60", "\35\200\29\28\72\115\20\154")) then
+						TABLE_TableIndirection["T%0"] = nil;
+						for _, C in ipairs(Part:GetChildren()) do
+							TABLE_TableIndirection["Class%0"] = C.ClassName;
+							if (TABLE_TableIndirection["Class%0"] == LUAOBFUSACTOR_DECRYPT_STR_0("\42\175\222\203\161\37\51\17\171", "\84\121\223\177\191\237\76")) then
+								TABLE_TableIndirection["T%0"] = LUAOBFUSACTOR_DECRYPT_STR_0("\143\89\219\179\53", "\161\219\54\169\192\90\48\80");
+								break;
+							elseif (TABLE_TableIndirection["Class%0"] == LUAOBFUSACTOR_DECRYPT_STR_0("\107\75\12\41\75\77\1\55\77\101\21\44", "\69\41\34\96")) then
+								TABLE_TableIndirection["T%0"] = LUAOBFUSACTOR_DECRYPT_STR_0("\148\198\214\14", "\75\220\163\183\106\98");
+								break;
+							end
+						end
+						if not TABLE_TableIndirection["T%0"] then
+							for _, C in ipairs(Part:GetChildren()) do
+								TABLE_TableIndirection["MeshId%0"] = C.MeshId or C.TextureId;
+								if ((TABLE_TableIndirection["MeshId%0"] == LUAOBFUSACTOR_DECRYPT_STR_0("\16\184\147\54\202\17\191\159\62\221\88\245\196\98\143\83\238\218\111\141\83\238\219", "\185\98\218\235\87")) or (TABLE_TableIndirection["MeshId%0"] == LUAOBFUSACTOR_DECRYPT_STR_0("\217\62\63\231\205\185\206\40\46\226\132\229\132\105\113\183\138\251\147\104\118\182\136", "\202\171\92\71\134\190"))) then
+									TABLE_TableIndirection["T%0"] = LUAOBFUSACTOR_DECRYPT_STR_0("\8\211\33\155", "\232\73\161\76");
+									break;
+								elseif ((TABLE_TableIndirection["MeshId%0"] == LUAOBFUSACTOR_DECRYPT_STR_0("\169\219\90\92\13\168\220\86\84\26\225\150\13\8\75\238\129\27\10\79\233\128\21", "\126\219\185\34\61")) or (TABLE_TableIndirection["MeshId%0"] == LUAOBFUSACTOR_DECRYPT_STR_0("\30\204\70\115\109\100\246\243\5\202\4\61\49\34\166\178\84\151\9\35\45\34\165", "\135\108\174\62\18\30\23\147"))) then
+									TABLE_TableIndirection["T%0"] = LUAOBFUSACTOR_DECRYPT_STR_0("\154\236\45\216", "\167\214\137\74\171\120\206\83");
+									break;
+								end
+							end
+						end
+						if TABLE_TableIndirection["T%0"] then
+							Parts[TABLE_TableIndirection["T%0"]] = Part;
+							Positions[TABLE_TableIndirection["T%0"]] = Part.Position;
+						end
+					end
+				end
+				TABLE_TableIndirection["Handlers%0"].Players.Active[TABLE_TableIndirection["Name%0"]] = {[LUAOBFUSACTOR_DECRYPT_STR_0("\187\241\32\73\235", "\199\235\144\82\61\152")]=Parts,[LUAOBFUSACTOR_DECRYPT_STR_0("\55\25\170\34\19\31\182\37\20", "\75\103\118\217")]=Positions};
+			else
+				for PName, Part in pairs(TABLE_TableIndirection["Data%0"].Parts) do
+					if Part then
+						TABLE_TableIndirection["Data%0"].Positions[PName] = Part.Position;
+					end
+				end
+			end
+		end
+	end
+	for Name in pairs(TABLE_TableIndirection["Handlers%0"].Players.Active) do
+		if not TABLE_TableIndirection["Current%0"][Name] then
+			TABLE_TableIndirection["Handlers%0"].Players.Active[Name] = nil;
+		end
+	end
+end;
+TABLE_TableIndirection["Handlers%0"].Gun = {[LUAOBFUSACTOR_DECRYPT_STR_0("\245\65\126", "\126\167\52\16\116\217")]=function()
+	return TABLE_TableIndirection["Camera%0"]:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\248\47\50\148", "\156\168\78\64\224\212\121"));
+end};
+TABLE_TableIndirection["Handlers%0"].Aimbot = {[LUAOBFUSACTOR_DECRYPT_STR_0("\53\251\171", "\174\103\142\197")]=function()
+	if not TABLE_TableIndirection["Camera%0"] then
+		return;
+	end
+	TABLE_TableIndirection["Mouse%0"] = TABLE_TableIndirection["UserInputService%0"]:GetMouseLocation();
+	local Closest, MDistance, CPart = nil, math.huge, nil;
+	TABLE_TableIndirection["Priorities%0"] = Config["%"];
+	for _, Data in pairs(TABLE_TableIndirection["Handlers%0"].Players.Active) do
+		for PName, Part in pairs(Data.Parts) do
+			if (Config.Hitboxes[PName] and Part) then
+				local SPosition, OScreen = TABLE_TableIndirection["Camera%0"]:WorldToScreenPoint(Part.Position);
+				if OScreen then
+					TABLE_TableIndirection["Distance%0"] = GetDistance({SPosition.X,SPosition.Y}, {TABLE_TableIndirection["Mouse%0"].X,TABLE_TableIndirection["Mouse%0"].Y});
+					if (TABLE_TableIndirection["Distance%0"] <= Config.FOV) then
+						if Config.Priority then
+							TABLE_TableIndirection["Priority%0"] = TABLE_TableIndirection["Priorities%0"][PName];
+							if (TABLE_TableIndirection["Priority%0"] and (math.random(100) <= TABLE_TableIndirection["Priority%0"])) then
+								if (TABLE_TableIndirection["Distance%0"] < MDistance) then
+									MDistance = TABLE_TableIndirection["Distance%0"];
+									Closest = Part.Position;
+									CPart = PName;
+								end
+							end
+						elseif (TABLE_TableIndirection["Distance%0"] < MDistance) then
+							MDistance = TABLE_TableIndirection["Distance%0"];
+							Closest = Part.Position;
+							CPart = PName;
+						end
+					end
+				end
+			end
+		end
+	end
+	TABLE_TableIndirection["Gun%0"] = TABLE_TableIndirection["Handlers%0"].Gun.Run();
+	if (Closest and TABLE_TableIndirection["Gun%0"] and isleftpressed()) then
+		TABLE_TableIndirection["Scaling%0"] = Config[LUAOBFUSACTOR_DECRYPT_STR_0("\123\61\83\44\44\78\247\95\38\75\120\22\93\249\90\33\81\63", "\152\54\72\63\88\69\62")] * 0.01;
+		local SizeX, SizeY, SizeZ;
+		if (CPart == LUAOBFUSACTOR_DECRYPT_STR_0("\252\193\239\88", "\60\180\164\142")) then
+			SizeX, SizeY, SizeZ = 1, 1, 1;
+		elseif (CPart == LUAOBFUSACTOR_DECRYPT_STR_0("\108\81\23\58\40", "\114\56\62\101\73\71\141")) then
+			SizeX, SizeY, SizeZ = 2, 2, 1;
+		elseif (CPart == LUAOBFUSACTOR_DECRYPT_STR_0("\153\251\214\215", "\164\216\137\187")) then
+			SizeX, SizeY, SizeZ = 1, 2, 1;
+		else
+			SizeX, SizeY, SizeZ = 1, 2, 1;
+		end
+		TABLE_TableIndirection["Target%0"] = vector.create(Closest.X + ((math.random() - 0.5) * 2 * SizeX * 0.5 * TABLE_TableIndirection["Scaling%0"]), Closest.Y + ((math.random() - 0.5) * 2 * SizeY * 0.5 * TABLE_TableIndirection["Scaling%0"]), Closest.Z + ((math.random() - 0.5) * 2 * SizeZ * 0.5 * TABLE_TableIndirection["Scaling%0"]));
+		TABLE_TableIndirection["Direction%0"] = vector.create((TABLE_TableIndirection["Target%0"].X - TABLE_TableIndirection["Gun%0"].Position.X) + (((math.random(100) > Config.Hitchance) and ((math.random() - 1.5) * 2)) or 0), (TABLE_TableIndirection["Target%0"].Y - TABLE_TableIndirection["Gun%0"].Position.Y) + (((math.random(100) > Config.Hitchance) and ((math.random() - 1.5) * 2)) or 0), (TABLE_TableIndirection["Target%0"].Z - TABLE_TableIndirection["Gun%0"].Position.Z) + (((math.random(100) > Config.Hitchance) and ((math.random() - 1.5) * 2)) or 0));
+		TABLE_TableIndirection["Gun%0"].LookVector = vector.normalize(-TABLE_TableIndirection["Direction%0"]);
+		TABLE_TableIndirection["Gun%0"].UpVector = vector.create(0, 0.01, 0);
+		TABLE_TableIndirection["Gun%0"].RightVector = vector.cross(TABLE_TableIndirection["Gun%0"].LookVector, TABLE_TableIndirection["Gun%0"].UpVector);
+	end
+end};
+TABLE_TableIndirection["Handlers%0"].Init.Run();
+task.spawn(function()
+	while true do
+		TABLE_TableIndirection["Handlers%0"].FOV.Run();
+		task.wait();
+	end
+end);
+task.spawn(function()
+	while true do
+		TABLE_TableIndirection["Handlers%0"].Players.Run();
+		task.wait(0.007);
+	end
+end);
+task.spawn(function()
+	while true do
+		TABLE_TableIndirection["Handlers%0"].Gun.Run();
+		task.wait(1);
+	end
+end);
+task.spawn(function()
+	while true do
+		TABLE_TableIndirection["Handlers%0"].Aimbot.Run();
+		task.wait();
+	end
+end);
